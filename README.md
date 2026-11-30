@@ -1,38 +1,32 @@
 # Satellite Fire Detection Analysis and Machine Learning
 
-An MCA-level Python project using satellite active-fire observations for exploratory data analysis (EDA), feature engineering, classification experiments on observed detection categories, and Fire Radiative Power (FRP) regression.
+An MCA-level Python project using satellite active-fire observations for EDA, feature engineering, PCA, classification of observed detection categories, and Fire Radiative Power (FRP) regression.
 
-## Dataset
+## Dataset facts
 
-Copy the supplied CSV to `dataset/fire_archive_J1V-C2_790572.csv`.
+The supplied CSV contains **71,399 rows and 15 columns**, covering **1 October 2025 to 30 November 2025**. It has no missing values or exact duplicate rows. satellite (N20), instrument (VIIRS), and version (2) are constant and excluded from predictive features.
 
-The inspected dataset has **71,399 rows and 15 columns**, covers **1 October 2025 to 30 November 2025**, and contains no missing values or exact duplicate rows. The `satellite`, `instrument`, and `version` columns are constant in this file and should not be used as predictive features.
+Observed type counts: 0 = 54,892; 2 = 16,328; 3 = 179. Type 1 is absent. The target is imbalanced. acq_time is HHMM and is parsed into hour/minute.
 
-Observed `type` counts: 0 = 54,892; 2 = 16,328; 3 = 179. Type 1 is absent. The target is imbalanced. `confidence` contains n/l/h; `daynight` contains D/N. `acq_time` is HHMM (e.g. 1345 = 13:45), not a continuous numeric measurement. FRP extremes must be investigated, not automatically deleted.
+**Important limitation:** every row is an active-fire/hotspot detection. There are no labelled non-fire/background examples. This dataset cannot train a valid fire-versus-no-fire classifier. The classification task studies the supplied type category; the regression task estimates frp. Neither is a validated fire-occurrence forecast.
 
-**Scope limitation:** all rows are active-fire/hotspot detections; there are no labelled non-fire observations. This CSV alone cannot train a valid fire-versus-no-fire classifier. We will study observed `type` categories and predict `frp`, with careful interpretation and external validation limitations.
+## Run notebooks in order
 
-## Workflow
-
-1. Data understanding and quality checks
-2. Univariate, bivariate, multivariate and geographic EDA
-3. Date/time parsing and feature engineering
-4. Outlier investigation using IQR and Z-score
-5. Encoding, train/test split and scaling (fit transformations on training data only)
-6. PCA and feature-selection experiments
-7. Classification: KNN, multiclass Logistic Regression where suitable, SVM, Decision Tree, Random Forest, AdaBoost
-8. Regression: Linear Regression, KNN Regressor, Decision Tree Regressor, Random Forest Regressor
-9. Evaluation, model comparison, interpretation and final report
-
-We will not force every algorithm onto every target. Report class-wise precision/recall/F1 for imbalanced classification and MAE/RMSE/R² for regression. Avoid target leakage.
+1. 01_data_understanding.ipynb – inspect shape, data types, statistics, quality and categories.
+2. 02_eda.ipynb – distributions, boxplots, brightness vs FRP, category analysis, correlation, time and geographic plots.
+3. 03_preprocessing_feature_engineering.ipynb – date/time features, outlier flags, encoding, splitting and scaling.
+4. 04_pca_dimensionality_reduction.ipynb – PCA and 95% explained variance.
+5. 05_classification_models.ipynb – Dummy, Logistic Regression, KNN, Decision Tree, Random Forest, AdaBoost, RBF-SVM.
+6. 06_frp_regression.ipynb – baseline, Linear Regression, KNN, Decision Tree, Random Forest, AdaBoost.
+7. 07_model_comparison_and_conclusion.ipynb – compare results and write conclusions.
 
 ## Structure
 
-- `dataset/`: local source CSV
-- `notebooks/`: step-by-step Jupyter notebooks
-- `src/`: reusable Python modules (later phases)
-- `results/`: generated graphs and metrics
-- `reports/`: final report
+- dataset/ – copy the CSV here locally
+- notebooks/ – seven step-by-step notebooks
+- src/ – reusable data and modeling helpers
+- results/model_metrics/ – initial classification and regression metrics
+- reports/ – report template and initial experiment results
 
 ## Setup (Ubuntu/Linux)
 
@@ -45,22 +39,14 @@ python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-Copy the CSV into `dataset/`, then run `jupyter notebook` and open `notebooks/01_data_understanding.ipynb`.
+Copy fire_archive_J1V-C2_790572.csv into dataset/, then run jupyter notebook. Open notebook 01 and run cells from top to bottom. The raw CSV is intentionally excluded from Git; check its redistribution rights before publishing it.
 
-## Reproducibility
+## Modeling notes
 
-- Keep the original CSV unchanged.
-- Split data before fitting scalers, imputers, encoders, feature selectors or PCA.
-- Use stratification where class counts allow it; the 179-row minority class needs special care.
-- Do not claim general fire-risk forecasting from this limited two-month detection-only sample.
+- Fit encoders and scalers only on training data; modeling helpers use scikit-learn pipelines.
+- Class 3 has only 179 examples; report macro-F1, balanced accuracy and class-wise metrics, not accuracy alone.
+- KNN/SVM and some regression models use smaller training samples for laptop-friendly execution; notebooks record sample sizes.
+- Outlier flags are for investigation. Do not automatically remove high-FRP detections.
+- A random split may share dates and nearby locations across train/test. Use date- or region-held-out validation before making generalization claims.
 
-## Progress
-
-- [x] Repository foundation and project plan
-- [x] Initial data-understanding notebook
-- [ ] Complete EDA
-- [ ] Preprocessing and feature engineering
-- [ ] Outlier and scaling experiments
-- [ ] PCA
-- [ ] Classification and regression
-- [ ] Model comparison and final report
+See reports/experiment_results.md and reports/final_report_template.md.

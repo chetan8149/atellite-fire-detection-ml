@@ -1,0 +1,3 @@
+task,selected_model,selection_metric,score
+Observed type-category classification,Decision Tree,macro-F1,0.8731658068
+FRP regression,Random Forest,RMSE (lower is better),3.1946907042
