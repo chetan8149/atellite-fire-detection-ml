@@ -1,0 +1,1 @@
+# atellite-fire-detection-ml
